@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Swaraj Matre — Coding Portfolio</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;600;700&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+  
+    :root{
+      --bg:#0b0f14; /* deep navy */
+      --panel:#071018;
+      --accent:#00ffb3; /* neon mint */
+      --accent-2:#64d6ff; /* cyan */
+      --muted:#9aa7b2;
+      --glass: rgba(255,255,255,0.03);
+      --glow: 0 8px 30px rgba(0,255,179,0.07);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter, system-ui, Arial, sans-serif;background:radial-gradient(1000px 500px at 10% 10%, rgba(100,214,255,0.02), transparent), var(--bg);color:#cfeff6;}
+    a{color:var(--accent-2);text-decoration:none}
+    /* matrix background canvas fills whole page */
+    #matrixCanvas{position:fixed;inset:0;z-index:0;opacity:0.06}
+
+    /* main container */
+    .container{position:relative;z-index:2;max-width:1100px;margin:0 auto;padding:40px 28px}
+
+    /* header / nav */
+    header{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{font-family:'Fira Code',monospace;color:var(--accent);font-weight:700;font-size:18px}
+    nav a{color:var(--muted);margin-left:16px;font-weight:600}
+
+    /* hero */
+    .hero{display:grid;grid-template-columns:1fr 420px;gap:28px;align-items:center;margin-top:18px}
+    .hero-left{padding:28px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);box-shadow:var(--glow);backdrop-filter:blur(4px)}
+    .hero h1{margin:0;font-family:'Fira Code',monospace;font-size:34px;color:var(--accent);letter-spacing:0.6px}
+    .typer{font-family:'Fira Code',monospace;color:var(--accent-2);margin-top:12px;font-size:18px;min-height:28px}
+    .hero p{color:var(--muted);line-height:1.5;margin-top:16px}
+    .cta{margin-top:18px;display:flex;gap:12px}
+    .btn{padding:10px 14px;border-radius:10px;font-weight:700;border:1px solid rgba(255,255,255,0.04);background:linear-gradient(90deg, rgba(0,255,179,0.06), transparent);cursor:pointer}
+    .btn-outline{background:transparent;border:1px solid rgba(100,214,255,0.08);color:var(--muted)}
+
+    /* code-card style panels */
+    .panel{background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);padding:18px;border-radius:10px;border:1px solid rgba(255,255,255,0.03)}
+    .codebox{background:linear-gradient(180deg, rgba(0,0,0,0.25), rgba(255,255,255,0.01));padding:14px;border-radius:8px;font-family:'Fira Code',monospace;color:#bfffe9;box-shadow:0 4px 20px rgba(0,0,0,0.6)}
+    .codebox pre{margin:0;white-space:pre-wrap}
+
+    /* right column card */
+    .hero-right{display:flex;flex-direction:column;gap:12px}
+    .profile{display:flex;gap:12px;align-items:center}
+    .avatar{width:86px;height:86px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;font-family:'Fira Code',monospace;font-weight:700;color:#001;box-shadow:0 8px 30px rgba(100,214,255,0.06)}
+    .meta{color:var(--muted)}
+
+    /* skills */
+    .skills{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}
+    .skill{padding:12px;border-radius:8px;background:var(--glass);border:1px solid rgba(255,255,255,0.02)}
+    .skill b{font-family:'Fira Code',monospace}
+    .bar{height:8px;background:#071018;border-radius:6px;margin-top:8px;overflow:hidden}
+    .bar > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-2));border-radius:6px;transition:width 1s ease}
+
+    /* projects */
+    .projects{margin-top:22px;display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+    .proj{padding:14px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);border:1px solid rgba(255,255,255,0.03);box-shadow:0 8px 30px rgba(0,0,0,0.5);transform:translateY(0);transition:transform .35s ease, box-shadow .35s ease}
+    .proj:hover{transform:translateY(-8px);box-shadow:0 18px 40px rgba(0,0,0,0.6)}
+    .proj h3{margin:0;font-family:'Fira Code',monospace;color:var(--accent)}
+    .proj p{color:var(--muted);font-size:14px}
+    .proj .tags{margin-top:8px}
+    .tag{display:inline-block;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,0.03);font-family:'Fira Code',monospace;font-size:12px;margin-right:8px}
+
+    /* achievements / contact */
+    .grid-3{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+    footer{margin-top:32px;color:var(--muted);text-align:center;padding-bottom:40px}
+
+    /* responsive */
+    @media (max-width:980px){
+      .hero{grid-template-columns:1fr;}
+      .projects{grid-template-columns:1fr}
+      nav a{display:none}
+    }
+
+    /* terminal preloader */
+    #terminalOverlay{position:fixed;inset:0;background:linear-gradient(180deg,#000000, rgba(0,0,0,0.6));display:flex;align-items:center;justify-content:center;z-index:9999}
+    #term{width:min(900px,92%);max-width:900px;background:#020309;border-radius:8px;padding:18px;border:1px solid rgba(255,255,255,0.03);box-shadow:0 30px 80px rgba(0,0,0,0.8)}
+    #term pre{color:#8cffd9;font-family:'Fira Code',monospace;margin:0;font-size:14px}
+
+    /* subtle floating code chars */
+    .floating{position:fixed;right:10px;top:30vh;font-family:'Fira Code',monospace;color:rgba(100,214,255,0.04);font-size:12px;letter-spacing:3px}
+  </style>
+</head>
+<body>
+  <canvas id="matrixCanvas"></canvas>
+  <div id="terminalOverlay">
+    <div id="term" role="dialog" aria-label="Welcome terminal">
+      <pre id="termContent">Initializing portfolio...
+[32m[OK][0m Loading modules: layout, animations, matrix
+[32m[OK][0m Injecting neon theme
+[32m[OK][0m Welcome, Swaraj Matre — press any key to enter
+</pre>
+    </div>
+  </div>
+
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">SM // dev</div>
+        <div style="color:var(--muted);font-weight:700">Swaraj Matre</div>
+      </div>
+      <nav>
+        <a href="#about">About</a>
+        <a href="#skills">Skills</a>
+        <a href="#projects">Projects</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-left panel">
+        <h1>&lt; Hi, I'm <span style="color:var(--accent)">Swaraj Matre</span> /&gt;</h1>
+        <div class="typer" id="typer"></div>
+        <p>Passionate web developer building clean, responsive, and fast interfaces. I write elegant code, craft pixel-perfect UI and love turning ideas into products.</p>
+        <div class="cta">
+          <button class="btn" style="background: #00e5ff;" onclick="document.getElementById('projects').scrollIntoView({behavior:'smooth'})">View Projects</button>
+          <a class="btn btn-outline" href="https://www.linkedin.com/in/swaraj-matre-52231032b" target="_blank" rel="noopener">LinkedIn</a>
+          <a class="btn btn-outline" href="https://github.com/swarajmatre24-bit" target="_blank" rel="noopener">GitHub</a>
+        </div>
+
+        <div id="about" style="margin-top:18px">
+          <div class="codebox">
+            <pre>// About me
+const me = {
+  name: "Swaraj Matre",
+  role: "Front-End Developer",
+  location: "Pune, India",
+  description: "I build responsive websites and developer tools. Currently exploring web performance and accessible UI.",
+};
+            </pre>
+          </div>
+        </div>
+      </div>
+
+      <aside class="hero-right">
+        <div class="panel profile">
+          <div class="avatar">SM</div>
+          <div>
+            <div style="font-weight:700">Swaraj Matre</div>
+            <div class="meta">FY BTech Computer Engineering @ PCCOE Akurdi</div>
+            <div class="meta" style="margin-top:6px">Open to internships • Web & Frontend</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div style="font-weight:700;color:var(--accent);font-family:'Fira Code',monospace">Core Skills</div>
+          <div class="skills" id="skills">
+            <div class="skill">
+              <div><b>HTML</b> • Semantic markup</div>
+              <div class="bar"><i style="width:95%"></i></div>
+            </div>
+            <div class="skill">
+              <div><b>CSS / SCSS</b> • Responsive</div>
+              <div class="bar"><i style="width:92%"></i></div>
+            </div>
+            <div class="skill">
+              <div><b>JavaScript</b> • DOM, ES6+</div>
+              <div class="bar"><i style="width:88%"></i></div>
+            </div>
+            <div class="skill">
+              <div><b>React.js</b> • Component design</div>
+              <div class="bar"><i style="width:82%"></i></div>
+            </div>
+            <div class="skill">
+              <div><b>Node.js</b> • APIs (placeholder)</div>
+              <div class="bar"><i style="width:70%"></i></div>
+            </div>
+            <div class="skill">
+              <div><b>Git</b> • Version control</div>
+              <div class="bar"><i style="width:90%"></i></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel codebox" style="font-size:13px">
+          <pre>// Quick facts
+• Open to internships
+• Comfortable with front-end stack
+• Projects: responsive websites, small JS tools
+          </pre>
+        </div>
+      </aside>
+    </section>
+
+    <section id="projects" style="margin-top:22px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h2 style="margin:0;font-family:'Fira Code',monospace;color:var(--accent)">Projects</h2>
+        <div style="color:var(--muted);font-weight:700">Selected works — click to view</div>
+      </div>
+
+      <div class="projects">
+        <article class="proj panel">
+          <h3>Responsive Portfolio (this site)</h3>
+          <p>A one-page developer portfolio with smooth animations, terminal styles and matrix background. Built with HTML/CSS/JS.</p>
+          <div class="tags"><span class="tag">HTML</span><span class="tag">CSS</span><span class="tag">JavaScript</span></div>
+          <div style="margin-top:10px"><a href="#" onclick="alert('Open project in new tab: placeholder')">View Project</a></div>
+        </article>
+
+        <article class="proj panel">
+          <h3>Rock-Paper-Scissors Web App</h3>
+          <p>Interactive, responsive game with score persistence and animated UI. Focus on UX and simple state management.</p>
+          <div class="tags"><span class="tag">JavaScript</span><span class="tag">CSS Animations</span></div>
+          <div style="margin-top:10px"><a href="#" onclick="alert('Open project in new tab: placeholder')">View Project</a></div>
+        </article>
+
+        <article class="proj panel">
+          <h3>Attendance Automation (Prototype)</h3>
+          <p>Proof-of-concept for attendance using face recognition (OpenCV). Backend placeholder — designed flow and UI.</p>
+          <div class="tags"><span class="tag">Python</span><span class="tag">OpenCV</span></div>
+          <div style="margin-top:10px"><a href="#" onclick="alert('Open project in new tab: placeholder')">View Project</a></div>
+        </article>
+
+        <article class="proj panel">
+          <h3>Web Dev Learning Hub</h3>
+          <p>Collection of mini-tutorials and code snippets to learn HTML/CSS/JS quickly. Includes quizzes and examples.</p>
+          <div class="tags"><span class="tag">Education</span><span class="tag">Frontend</span></div>
+          <div style="margin-top:10px"><a href="#" onclick="alert('Open project in new tab: placeholder')">View Project</a></div>
+        </article>
+      </div>
+    </section>
+
+    <section style="margin-top:26px" class="grid-3">
+      <div class="panel">
+        <div style="font-weight:700;color:var(--accent);font-family:'Fira Code',monospace">Achievements</div>
+        <ul style="color:var(--muted);margin-top:8px">
+          <li>Built multiple responsive websites and tools.</li>
+          <li>Presented a case study on Shaniwar Wada (college project).</li>
+          <li>Participated in college hackathons focused on web apps.</li>
+        </ul>
+      </div>
+
+      <div class="panel" id="contact">
+        <div style="font-weight:700;color:var(--accent);font-family:'Fira Code',monospace">Contact</div>
+        <div style="color:var(--muted);margin-top:8px">LinkedIn: <a href="https://www.linkedin.com/in/swaraj-matre-52231032b" target="_blank">/in/swaraj-matre-52231032b</a></div>
+        <div style="color:var(--muted);margin-top:6px">GitHub: <a href="https://github.com/swarajmatre24-bit" target="_blank">github.com/swarajmatre24-bit</a></div>
+        <form onsubmit="event.preventDefault();alert('Message sent (placeholder)')" style="margin-top:12px;display:flex;flex-direction:column;gap:8px">
+          <input aria-label="name" placeholder="Your name" style="padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:var(--muted)" />
+          <input aria-label="email" placeholder="Email" style="padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:var(--muted)" />
+          <textarea aria-label="message" placeholder="Message" rows="3" style="padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:var(--muted)"></textarea>
+          <button class="btn" style="background: #00e5ff;" type="submit">Send</button>
+        </form>
+      </div>
+    </section>
+
+    <footer>
+      <div style="color:var(--muted)">Made with ♥ — Code-themed portfolio • Customize any content</div>
+    </footer>
+  </div>
+
+  <div class="floating">/* &lt;code /&gt; */</div>
+
+  <script>
+    // ===== Matrix Background =====
+    const c = document.getElementById('matrixCanvas');
+    const ctx = c.getContext('2d');
+    function resize(){c.width = innerWidth; c.height = innerHeight}
+    addEventListener('resize', resize); resize();
+    const cols = Math.floor(c.width / 16);
+    const ypos = Array(cols).fill(0);
+    function matrix(){
+      ctx.fillStyle = 'rgba(0,0,0,0.08)';
+      ctx.fillRect(0,0,c.width,c.height);
+      ctx.fillStyle = '#00ffb3';
+      ctx.font = '14px "Fira Code"';
+      for(let i=0;i<ypos.length;i++){
+        const text = String.fromCharCode(33 + Math.random()*94);
+        const x = i*16;
+        ctx.fillText(text, x, ypos[i]);
+        if(ypos[i] > 100 + Math.random()*10000) ypos[i] = 0; else ypos[i] += 14;
+      }
+      requestAnimationFrame(matrix);
+    }
+    matrix();
+
+    // ===== Terminal overlay interaction =====
+    const overlay = document.getElementById('terminalOverlay');
+    function enterSite(){
+      overlay.style.transition = 'opacity 450ms ease';
+      overlay.style.opacity = 0;
+      setTimeout(()=>overlay.remove(),500);
+    }
+    document.addEventListener('keydown', enterSite);
+    document.addEventListener('click', enterSite);
+
+    // ===== Typing animation for hero =====
+    const typer = document.getElementById('typer');
+    const phrases = ["console.log('Front-End Developer')","<builds responsive UI />","I love clean code","Open to internships"];
+    let p=0, idx=0, forward=true;
+    function type(){
+      const text = phrases[p];
+      if(forward){
+        idx++;
+        typer.textContent = text.slice(0,idx);
+        if(idx === text.length){forward=false;setTimeout(type,1200);return}
+      } else {
+        idx--;
+        typer.textContent = text.slice(0,idx);
+        if(idx===0){forward=true;p=(p+1)%phrases.length}
+      }
+      setTimeout(type,80 + Math.random()*60);
+    }
+    setTimeout(type,800);
+
+    // ===== Animate skill bars when visible =====
+    const bars = document.querySelectorAll('.bar i');
+    function animateBars(){
+      bars.forEach((b,i)=>{const w = b.style.width; b.style.width='0%';setTimeout(()=>b.style.width=w, 200 + i*150)});
+    }
+    const skillsSection = document.getElementById('skills');
+    const io = new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting) animateBars()})},{threshold:0.2});
+    io.observe(skillsSection);
+
+    // ===== Smooth reveal on scroll =====
+    const observers = new IntersectionObserver((ents)=>{ents.forEach(ent=>{if(ent.isIntersecting){ent.target.style.transform='translateY(0)';ent.target.style.opacity=1;}})},{threshold:0.12});
+    document.querySelectorAll('.proj, .panel').forEach(el=>{el.style.transform='translateY(10px)';el.style.opacity=0;observers.observe(el)});
+
+    // prevent canvas pointer events
+    document.getElementById('matrixCanvas').style.pointerEvents='none';
+  </script>
+</body>
+</html>
